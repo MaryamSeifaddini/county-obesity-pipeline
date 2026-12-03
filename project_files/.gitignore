@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Local runs of the pipeline (real outputs live on the PVC and are copied
+# into evidence/ on purpose)
+local_data/
+*.joblib
+
+# Secrets - never commit tokens or keys
+.env
+*.pem
+id_*

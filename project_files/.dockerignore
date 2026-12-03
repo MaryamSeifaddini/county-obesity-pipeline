@@ -1,0 +1,15 @@
+# Only requirements.txt and src/ are needed inside the image
+.git
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/
+evidence/
+docs/
+k8s/
+local_data/
+*.csv
+*.joblib
+*.png
+*.md
+.env

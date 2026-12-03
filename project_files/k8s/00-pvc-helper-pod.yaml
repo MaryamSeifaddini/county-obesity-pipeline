@@ -1,0 +1,33 @@
+# Helper pod that mounts the PVC. Use it to copy the raw CSV onto the PVC
+# before Stage 1, and to copy results back off the PVC at the end:
+#   kubectl -n gp-engine-mizzou-dsa-cloud cp ../data/raw/US_County.csv mshb6-obesity-helper:/data/obesity/raw/US_County.csv
+#   kubectl -n gp-engine-mizzou-dsa-cloud cp mshb6-obesity-helper:/data/obesity/results ./results
+# Delete it when you are done (it stops by itself after 6 hours).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mshb6-obesity-helper
+  labels:
+    app: county-obesity
+    owner: mshb6
+spec:
+  restartPolicy: Never
+  containers:
+  - name: helper
+    image: gitlab-registry.nrp-nautilus.io/mshb6/county-obesity:latest
+    imagePullPolicy: Always
+    command: ["sleep", "21600"]
+    resources:
+      requests:
+        cpu: "1"
+        memory: 1Gi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+    volumeMounts:
+    - name: data
+      mountPath: /data
+  volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: mshb6-pv

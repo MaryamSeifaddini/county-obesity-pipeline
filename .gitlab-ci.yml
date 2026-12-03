@@ -1,3 +1,5 @@
+# Build the pipeline image with Kaniko and push it to this project's
+# Container Registry. The image is built from project_files/.
 image: ghcr.io/kaniko-build/dist/osscontainertools-kaniko/executor:latest-debug
 
 stages:
@@ -7,6 +9,14 @@ build-and-push-job:
   stage: build-and-push
   variables:
     GODEBUG: "http2client=0"
+  rules:
+  # Rebuild only when something that goes INTO the image changes
+  # (pushing screenshots, docs or YAML files does not start a build).
+  - changes:
+    - project_files/Dockerfile
+    - project_files/requirements.txt
+    - project_files/src/**/*
+    - .gitlab-ci.yml
   script:
   - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-  - /kaniko/executor --cache=true --push-retry=10 --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest
+  - /kaniko/executor --cache=true --push-retry=10 --context $CI_PROJECT_DIR/project_files --dockerfile $CI_PROJECT_DIR/project_files/Dockerfile --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA --destination $CI_REGISTRY_IMAGE:latest

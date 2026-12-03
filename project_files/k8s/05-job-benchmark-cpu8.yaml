@@ -1,0 +1,54 @@
+# Stage 5: CPU scaling benchmark with 8 CPU(s). Same fixed workload in every file; only the CPU count changes.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: mshb6-obesity-bench-cpu8
+  labels:
+    app: county-obesity
+    owner: mshb6
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 7200     # safety stop after 2 hours
+  template:
+    metadata:
+      labels:
+        app: county-obesity
+        owner: mshb6
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: pipeline
+        image: gitlab-registry.nrp-nautilus.io/mshb6/county-obesity:latest
+        imagePullPolicy: Always
+        command: ["python", "benchmark.py"]
+        env:
+        - name: DATA_DIR
+          value: /data/obesity
+        - name: N_JOBS              # = this container's CPU limit
+          valueFrom:
+            resourceFieldRef:
+              resource: limits.cpu
+              divisor: "1"
+        - name: OMP_NUM_THREADS
+          valueFrom:
+            resourceFieldRef:
+              resource: limits.cpu
+              divisor: "1"
+        - name: NODE_NAME           # which Nautilus node ran the job
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        resources:
+          requests:
+            cpu: "8"
+            memory: 4Gi
+          limits:
+            cpu: "8"
+            memory: 4Gi
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: mshb6-pv
